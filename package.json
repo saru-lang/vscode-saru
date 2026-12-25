@@ -1,0 +1,64 @@
+{
+  "name": "saru",
+  "displayName": "Saru",
+  "description": "Highlights the language Saru, whose programs are proved to keep their promises.",
+  "version": "0.1.0",
+  "publisher": "saru-lang",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/saru-lang/vscode-saru.git"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "saru"
+  ],
+  "files": [
+    "syntaxes",
+    "language-configuration.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "package": "vsce package",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "saru",
+        "aliases": [
+          "Saru"
+        ],
+        "extensions": [
+          ".sa"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "saru",
+        "scopeName": "source.saru",
+        "path": "./syntaxes/saru.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[saru]": {
+        "editor.insertSpaces": true,
+        "editor.tabSize": 4
+      }
+    }
+  },
+  "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  }
+}

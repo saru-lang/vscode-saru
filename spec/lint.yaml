@@ -1,0 +1,2 @@
+packs: [project, testing, build, verification]
+tests: ["tests/*.test.js"]
