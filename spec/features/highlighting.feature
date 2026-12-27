@@ -14,7 +14,7 @@ Feature: Highlighting a program
 
   @highlighting/names
   Scenario: A word that is a keyword only in some places is a name in the others
-    Given a variable that is called like the word that starts a task
+    Given a variable that is called like the word before the source of a view
     When a person opens the file
     Then the variable is shown as a name
 

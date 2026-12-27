@@ -15,33 +15,32 @@ async function highlights(source, innermostScopes) {
 }
 
 const cases = {
-  'a function and its types [spec: highlighting/declarations]': ['private fn total[T](book: List[Account]) -> int:', [
-    ['private', 'storage.modifier'], ['fn', 'storage.type.function'], ['total', 'entity.name.function'],
+  'a function and its types [spec: highlighting/declarations]': ['ghost fn total[T](book: List[Account]) -> int:', [
+    ['ghost', 'storage.modifier'], ['fn', 'storage.type.function'], ['total', 'entity.name.function'],
     ['T', 'entity.name.type'], ['book', ''], ['List', 'support.type'], ['Account', 'entity.name.type'],
     ['->', 'keyword.operator.arrow'], ['int', 'support.type']]],
-  'a method of a type of the language': ['fn Bytes.before(self, b: Bytes) -> bool:', [
-    ['Bytes', 'support.type'], ['before', 'entity.name.function'], ['self', 'variable.language']]],
+  'a method of a type of the language': ['fn bytes.before(self, b: bytes) -> bool:', [
+    ['bytes.', 'support.type'], ['before', 'entity.name.function'], ['self', 'variable.language']]],
   'a method may be called len': ['    fn len(self) -> int:', [['len', 'entity.name.function']]],
   'a choice': ['type Payment = Cash | Card(number: int)', [
     ['type', 'storage.type'], ['Payment', 'entity.name.type'], ['|', 'keyword.operator.bitwise'], ['Card', 'entity.name.type']]],
-  'a module': ['use std.net.http', [['use', 'keyword.control.import'], ['std.net.http', 'entity.name.namespace']]],
-  'a program': ['program notes = os.Program(start, step)', [['program', 'storage.type'], ['notes', 'entity.name.type'], ['start', '']]],
+  'a module': ['use std::net::http', [['use', 'keyword.control.import'], ['std::net::http', 'entity.name.namespace']]],
   'a constant': ['const limit = 0xff', [['limit', 'variable.other.constant'], ['0xff', 'constant.numeric.hex']]],
-  'pure and slow before fn': ['pure fn f(n: int) -> int:\nextern slow fn g()', [['pure', 'storage.modifier'], ['slow', 'storage.modifier']]],
+  'opaque and move': ['opaque fn f(n: int) -> int:\ng(move xs)', [['opaque', 'storage.modifier'], ['move', 'storage.modifier']]],
   'promises [spec: highlighting/promises]': ['    ensure result == old(xs) + more and not x in xs', [
     ['ensure', 'keyword.other.contract'], ['result', 'variable.language'], ['old', 'support.function.builtin'],
     ['and', 'keyword.operator.logical'], ['in', 'keyword.operator.logical']]],
-  'a proof within code': ['    proof:\n    proof seen: Bytes', [['proof', 'storage.type.function'], ['proof', 'storage.type.function'], ['seen', '']]],
-  'tasks': ['t = start square(x)\nu = start alone f(x)', [
-    ['start', 'keyword.control'], ['square', 'entity.name.function.call'],
-    ['start', 'keyword.control'], ['alone', 'keyword.control'], ['f', 'entity.name.function.call']]],
+  'a proof within code': ['    proof:\n    proof seen: bytes', [['proof', 'storage.type.function'], ['proof', 'storage.type.function'], ['seen', '']]],
+  'coroutines': ['t = spawn square(x)', [['spawn', 'keyword.control'], ['square', 'entity.name.function.call']]],
   'words that are names elsewhere [spec: highlighting/names]': ['start = pos + from - start if start in slow else program', [
-    ['start', ''], ['+', 'keyword.operator.arithmetic'], ['if', 'keyword.control'], ['in', 'keyword.operator.logical'], ['else', 'keyword.control'], ['program', '']]],
-  'where a view comes from': ['fn f(a: Bytes, b: Bytes) -> view Bytes from a, b:', [['view', 'storage.modifier'], ['from', 'keyword.other.from'], ['a', '']]],
-  'a call with types': ['out, todo = channel[Result[int, List[int]]](16)', [['channel', 'entity.name.function.call'], ['16', 'constant.numeric.integer']]],
+    ['start', ''], ['+', 'keyword.operator.arithmetic'], ['from', ''], ['if', 'keyword.control'], ['in', 'keyword.operator.logical'], ['slow', ''], ['else', 'keyword.control'], ['program', '']]],
+  'where a view comes from': ['fn f(a: bytes, b: bytes) -> view bytes from a, b:', [['view', 'storage.modifier'], ['from', 'keyword.other.from'], ['a', '']]],
+  'a call with types': ['out, todo = channel[Result[int, List[int]]](16)', [['channel', 'support.function.builtin'], ['16', 'constant.numeric.integer']]],
   'a method that is called as a function of the language is': ['xs.set(1)\nsize = set(xs, 1, 2)', [
     ['set', 'entity.name.function.call'], ['size', ''], ['set', 'support.function.builtin']]],
   'an index is no call': ['a = xs[i] + (b)', [['xs', ''], ['i', '']]],
+  'a text with values in it': ['f"{n + 1} of"', [['f', 'storage.type.string'], ['n', 'meta.embedded.expression'], ['1', 'constant.numeric.integer'], ['of', 'string.interpolated']]],
+  'numbers with parts': ['1_000 0xff_ff', [['1_000', 'constant.numeric.integer'], ['0xff_ff', 'constant.numeric.hex']]],
   'numbers': ['0o644 1.5 2.5e-3 1e9 xs[1:2]', [
     ['0o644', 'constant.numeric.octal'], ['1.5', 'constant.numeric.float'], ['2.5e-3', 'constant.numeric.float'],
     ['1e9', 'constant.numeric.float'], ['1', 'constant.numeric.integer']]],
