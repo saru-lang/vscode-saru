@@ -54,6 +54,76 @@
     "strings": {
       "patterns": [
         {
+          "name": "string.interpolated.saru",
+          "begin": "\\b(f)(\")",
+          "end": "(\")|$",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.saru"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.saru"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.saru"
+            }
+          },
+          "patterns": [
+            {
+              "name": "constant.character.escape.saru",
+              "match": "\\{\\{|\\}\\}"
+            },
+            {
+              "name": "constant.character.escape.saru",
+              "match": "\\\\(?:x[0-9A-Fa-f]{2}|[nrt0\\\\\"'])"
+            },
+            {
+              "name": "invalid.illegal.escape.saru",
+              "match": "\\\\."
+            },
+            {
+              "name": "meta.embedded.expression.saru",
+              "begin": "\\{",
+              "end": "\\}|(?=\\\"|$)",
+              "beginCaptures": {
+                "0": {
+                  "name": "punctuation.section.embedded.begin.saru"
+                }
+              },
+              "endCaptures": {
+                "0": {
+                  "name": "punctuation.section.embedded.end.saru"
+                }
+              },
+              "patterns": [
+                {
+                  "include": "#numbers"
+                },
+                {
+                  "include": "#keywords"
+                },
+                {
+                  "include": "#constants"
+                },
+                {
+                  "include": "#types"
+                },
+                {
+                  "include": "#functions"
+                },
+                {
+                  "include": "#operators"
+                },
+                {
+                  "include": "#punctuation"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "string.quoted.double.saru",
           "begin": "\"",
           "end": "(\")|$",
@@ -109,37 +179,58 @@
       "patterns": [
         {
           "name": "constant.numeric.hex.saru",
-          "match": "\\b0x[0-9A-Fa-f]+\\b"
+          "match": "\\b0x[0-9A-Fa-f_]+\\b"
         },
         {
           "name": "constant.numeric.octal.saru",
-          "match": "\\b0o[0-7]+\\b"
+          "match": "\\b0o[0-7_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.saru",
+          "match": "\\b0b[01_]+\\b"
         },
         {
           "name": "constant.numeric.float.saru",
-          "match": "\\b[0-9]+(?:\\.[0-9]+(?:e[-+]?[0-9]+)?|e[-+]?[0-9]+)\\b"
+          "match": "\\b[0-9][0-9_]*(?:\\.[0-9][0-9_]*(?:e[-+]?[0-9]+)?|e[-+]?[0-9]+)\\b"
         },
         {
           "name": "constant.numeric.integer.saru",
-          "match": "\\b[0-9]+\\b"
+          "match": "\\b[0-9][0-9_]*\\b"
         }
       ]
     },
     "declarations": {
       "patterns": [
         {
-          "match": "\\b(use)[ \\t]+([A-Za-z_][A-Za-z0-9_]*(?:\\.[A-Za-z_][A-Za-z0-9_]*)*)",
+          "match": "\\b(use)[ \\t]+([A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)*)(?:[ \\t]+(as)[ \\t]+([A-Za-z_][A-Za-z0-9_]*))?",
           "captures": {
             "1": {
               "name": "keyword.control.import.saru"
             },
             "2": {
               "name": "entity.name.namespace.saru"
+            },
+            "3": {
+              "name": "keyword.control.import.saru"
+            },
+            "4": {
+              "name": "entity.name.namespace.saru"
             }
           }
         },
         {
-          "match": "\\b(fn|impl|law|proof)[ \\t]+(?:(int|bool|float|Bytes|List)(\\.))?([A-Za-z_][A-Za-z0-9_]*)(?=[ \\t]*[\\[(])",
+          "match": "\\b(impl)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_]*\\.)*[A-Za-z_][A-Za-z0-9_]*)(?=[ \\t]*(?:\\[[^\\]]*\\])?[ \\t]*(?::|=|implements\\b))",
+          "captures": {
+            "1": {
+              "name": "storage.type.saru"
+            },
+            "2": {
+              "name": "entity.name.type.saru"
+            }
+          }
+        },
+        {
+          "match": "\\b(fn|impl|law|proof|lemma)[ \\t]+((?:[A-Za-z_][A-Za-z0-9_]*\\.)*)([A-Za-z_][A-Za-z0-9_]*)(?=[ \\t]*[\\[(])",
           "captures": {
             "1": {
               "name": "storage.type.function.saru"
@@ -148,15 +239,12 @@
               "name": "support.type.saru"
             },
             "3": {
-              "name": "punctuation.accessor.saru"
-            },
-            "4": {
               "name": "entity.name.function.saru"
             }
           }
         },
         {
-          "match": "\\b(type|struct|interface)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(type|interface)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": {
               "name": "storage.type.saru"
@@ -176,17 +264,6 @@
               "name": "variable.other.constant.saru"
             }
           }
-        },
-        {
-          "match": "^[ \\t]*(service|program)[ \\t]+([A-Za-z_][A-Za-z0-9_]*)(?=[ \\t]*=)",
-          "captures": {
-            "1": {
-              "name": "storage.type.saru"
-            },
-            "2": {
-              "name": "entity.name.type.saru"
-            }
-          }
         }
       ]
     },
@@ -194,54 +271,35 @@
       "patterns": [
         {
           "name": "keyword.other.contract.saru",
-          "match": "\\b(?:require|ensure|invariant|decreases|assert)\\b"
+          "match": "\\b(?:require|ensure|invariant|decreases|assert|represents)\\b"
         },
         {
           "name": "keyword.control.saru",
-          "match": "\\b(?:if|elif|else|while|for|match|case|return|break|pass|try|parallel)\\b"
+          "match": "\\b(?:if|elif|else|while|for|match|case|return|break|continue|pass|try|spawn)\\b"
         },
         {
           "name": "keyword.operator.logical.saru",
-          "match": "\\b(?:and|or|not|in|is)\\b"
+          "match": "\\b(?:and|or|not|in|is|implies)\\b"
         },
         {
           "name": "storage.type.function.saru",
-          "match": "\\b(?:fn|impl|law|proof)\\b"
+          "match": "\\b(?:fn|impl|law|proof|lemma)\\b"
         },
         {
           "name": "storage.type.saru",
-          "match": "\\b(?:type|struct|interface|const|service)\\b"
+          "match": "\\b(?:type|interface|const|use)\\b"
         },
         {
           "name": "storage.modifier.saru",
-          "match": "\\b(?:private|extern|implements|mut|take|view)\\b"
+          "match": "\\b(?:pub|implements|mut|move|view|ghost|opaque)\\b"
         },
         {
           "name": "storage.modifier.saru",
-          "match": "\\bpure(?=[ \\t]+fn\\b)"
-        },
-        {
-          "name": "storage.modifier.saru",
-          "match": "(?<=\\bextern )slow(?=[ \\t]+fn\\b)"
-        },
-        {
-          "match": "(?<!\\.)\\b(start)[ \\t]+(alone)(?=[ \\t]+(?!(?:fn|impl|law|type|struct|interface|proof|mut|take|view|private|if|elif|else|while|for|in|range|return|break|pass|require|ensure|invariant|decreases|implements|assert|and|or|not|all|any|old|len|int|bool|float|u8|u16|u32|u64|List|Bytes|true|false|result|match|case|is|const|use|service|extern|parallel|try)\\b)[A-Za-z_])",
-          "captures": {
-            "1": {
-              "name": "keyword.control.saru"
-            },
-            "2": {
-              "name": "keyword.control.saru"
-            }
-          }
-        },
-        {
-          "name": "keyword.control.saru",
-          "match": "(?<!\\.)\\b(start)(?=[ \\t]+(?!(?:fn|impl|law|type|struct|interface|proof|mut|take|view|private|if|elif|else|while|for|in|range|return|break|pass|require|ensure|invariant|decreases|implements|assert|and|or|not|all|any|old|len|int|bool|float|u8|u16|u32|u64|List|Bytes|true|false|result|match|case|is|const|use|service|extern|parallel|try)\\b)[A-Za-z_])"
+          "match": "^[ \\t]*(?:pub[ \\t]+)?extern(?:[ \\t]+slow)?(?=[ \\t]+(?:fn|const)\\b)"
         },
         {
           "name": "keyword.other.from.saru",
-          "match": "(?<!\\.)\\b(from)(?=[ \\t]+(?!(?:fn|impl|law|type|struct|interface|proof|mut|take|view|private|if|elif|else|while|for|in|range|return|break|pass|require|ensure|invariant|decreases|implements|assert|and|or|not|all|any|old|len|int|bool|float|u8|u16|u32|u64|List|Bytes|true|false|result|match|case|is|const|use|service|extern|parallel|try)\\b)[A-Za-z_])"
+          "match": "(?<=[\\])A-Za-z0-9_])[ \\t]+from(?=[ \\t]+[a-z_][A-Za-z0-9_]*(?:,[ \\t]*[A-Za-z_][A-Za-z0-9_]*)*:?[ \\t]*(?:#.*)?$)"
         }
       ]
     },
@@ -253,7 +311,7 @@
         },
         {
           "name": "variable.language.saru",
-          "match": "(?<!\\.)\\b(?:self|result)\\b"
+          "match": "(?<!\\.)\\b(?:self|Self|result)\\b"
         }
       ]
     },
@@ -261,7 +319,7 @@
       "patterns": [
         {
           "name": "support.type.saru",
-          "match": "\\b(?:int|bool|float|u8|u16|u32|u64|List|Bytes)\\b"
+          "match": "\\b(?:int|bool|f64|u8|u16|u32|u64|bytes|string|char|List|Map|Set|Option|Result|Void)\\b"
         },
         {
           "name": "entity.name.type.saru",
@@ -273,7 +331,7 @@
       "patterns": [
         {
           "name": "support.function.builtin.saru",
-          "match": "(?<!\\.)\\b(?:all|any|sum|old|len|size|set|hash|embed|range)(?=\\()"
+          "match": "(?<!\\.)\\b(?:all|any|sum|old|len|size|set|hash|embed|range|channel)(?=[(\\[])"
         },
         {
           "name": "entity.name.function.call.saru",
@@ -293,7 +351,7 @@
         },
         {
           "name": "keyword.operator.assignment.saru",
-          "match": "\\+=|-=|\\*=|="
+          "match": "//=|\\+=|-=|\\*=|%=|="
         },
         {
           "name": "keyword.operator.bitwise.saru",
@@ -308,6 +366,10 @@
     "punctuation": {
       "patterns": [
         {
+          "name": "punctuation.separator.namespace.saru",
+          "match": "::"
+        },
+        {
           "name": "punctuation.separator.saru",
           "match": ","
         },
@@ -321,7 +383,7 @@
         },
         {
           "name": "punctuation.section.brackets.saru",
-          "match": "[()\\[\\]]"
+          "match": "[()\\[\\]{}]"
         }
       ]
     }

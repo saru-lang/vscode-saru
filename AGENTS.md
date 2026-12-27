@@ -2,7 +2,9 @@
 
 The words of the language are those that `pkg/frontend/lexer.go` and the table `reserved` in `pkg/frontend/parser.go` of [saru](https://github.com/saru-lang/saru) accept. The grammar follows them, and not the documentation.
 
-`start`, `alone`, `from`, `pure`, `slow` and `program` are not reserved, so programs use them as names. The grammar takes them for keywords only where the parser does, which it sees by the word that follows.
+`from` and `slow` are not reserved, so programs use them as names. The grammar takes them for keywords only where the parser does, which it sees by the words around them.
+
+The site of Saru uses the same grammar, `site/grammars/saru.tmLanguage.json`, and both files stay equal.
 
 ## Handbook
 
